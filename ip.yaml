@@ -42,8 +42,9 @@ instances:
     ssip: false
   addr: 33554432
 - name: plic0
-  of: plic
+  of: aplic
   with:
+    mode: plic
     sources: 8
     contexts: 2
   addr: 201326592
