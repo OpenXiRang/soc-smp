@@ -1,36 +1,47 @@
-# soc-smp
+<div align="center">
 
-Symmetric multiprocessor reference SoC: two cores sharing one memory.
+<h1>soc-smp</h1>
 
-![maturity](https://img.shields.io/badge/maturity-planned-lightgrey) ![license](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0%20OR%20MulanPSL--2.0-blue)
+<a href="https://github.com/Tape-Out/xrspec"><img alt="spec" src="https://img.shields.io/badge/spec-v0.3-2E3440?style=flat-square"></a>
+<img alt="lang" src="https://img.shields.io/badge/lang-BSV-4C6A92?style=flat-square">
+<img alt="bus" src="https://img.shields.io/badge/bus-apb4-5E81AC?style=flat-square">
+<a href="LICENSE-MIT"><img alt="MIT" src="https://img.shields.io/badge/MIT-5E81AC?style=flat-square"></a>
+<a href="LICENSE-APACHE"><img alt="Apache-2.0" src="https://img.shields.io/badge/Apache--2.0-6D8CB5?style=flat-square"></a>
+<a href="LICENSE-MULAN"><img alt="MulanPSL-2.0" src="https://img.shields.io/badge/MulanPSL--2.0-8FC6D6?style=flat-square"></a>
 
-Part of the [Tape-Out](https://github.com/Tape-Out) IP library: Bluespec IP over the
-bus-neutral contracts in [`hwcore`](https://github.com/Tape-Out/hwcore), assembled by
-[`xirang`](https://github.com/Tape-Out/xirang). Maturity runs `planned` -> `simulated` ->
-`fpga-proven` -> `asic-ready` -> `silicon-proven`.
+<sub>Two harts sharing one address map, with a mailbox and hardware locks between them.</sub>
 
-## Status
+</div>
 
-Assembled and tested end to end in CI; the badge stays at `planned` while the assembler is being reworked.
+<hr>
 
-| Part | Repository | Configuration |
-|:--:|:--:|:--:|
-| cores | [`rvcore`](https://github.com/Tape-Out/rvcore) ×2 | RV32IM, machine mode only |
-| memory | [`sram`](https://github.com/Tape-Out/sram) | 1024 words (4 KiB) at `0x8000_0000`, shared |
-| interrupts | [`aclint`](https://github.com/Tape-Out/aclint) · [`plic`](https://github.com/Tape-Out/plic) | two harts · 8 sources, one context per core |
-| inter-core | [`mbox`](https://github.com/Tape-Out/mbox) | mailboxes and 32 spinlocks |
-| console | [`uart`](https://github.com/Tape-Out/uart) | at `0x1000_1000` |
+<h3>Architecture</h3>
 
-The four ports of the two cores share one switch, round-robin. There are no caches, so the memory is coherent by construction; `rvcore` has no atomic instructions, so mutual exclusion goes through `mbox`'s spinlocks.
+<div align="center">
+<table>
+<tr><th align="center" valign="middle"><small>Instance</small></th><th align="center" valign="middle"><small>IP</small></th><th align="center" valign="middle"><small>Base Address</small></th></tr>
+<tr><td align="center" valign="middle"><small><code>cpu0</code></small></td><td align="center" valign="middle"><small><code>rvcore</code></small></td><td align="center" valign="middle"><small><code>-</code></small></td></tr>
+<tr><td align="center" valign="middle"><small><code>cpu1</code></small></td><td align="center" valign="middle"><small><code>rvcore</code></small></td><td align="center" valign="middle"><small><code>-</code></small></td></tr>
+<tr><td align="center" valign="middle"><small><code>mem</code></small></td><td align="center" valign="middle"><small><code>sram</code></small></td><td align="center" valign="middle"><small><code>0x80000000</code></small></td></tr>
+<tr><td align="center" valign="middle"><small><code>uart0</code></small></td><td align="center" valign="middle"><small><code>uart</code></small></td><td align="center" valign="middle"><small><code>0x10001000</code></small></td></tr>
+<tr><td align="center" valign="middle"><small><code>clint</code></small></td><td align="center" valign="middle"><small><code>aclint</code></small></td><td align="center" valign="middle"><small><code>0x02000000</code></small></td></tr>
+<tr><td align="center" valign="middle"><small><code>plic0</code></small></td><td align="center" valign="middle"><small><code>aplic</code></small></td><td align="center" valign="middle"><small><code>0x0C000000</code></small></td></tr>
+<tr><td align="center" valign="middle"><small><code>ipc</code></small></td><td align="center" valign="middle"><small><code>mbox</code></small></td><td align="center" valign="middle"><small><code>0x10009000</code></small></td></tr>
+</table>
+</div>
 
-## License
+<hr>
 
-任选其一：
+<h3>Usage</h3>
 
-- [MIT](LICENSE-MIT)
-- [Apache 2.0](LICENSE-APACHE)
-- [木兰宽松许可证 第2版](LICENSE-MULAN)
+```console
+$ ran lint soc-smp
+$ ran test soc-smp
+$ ran build soc-smp --no-synth
+```
 
-`SPDX-License-Identifier: MIT OR Apache-2.0 OR MulanPSL-2.0`
+<hr>
 
-除非另行说明，你提交的贡献按上述三者同时授权，不附加其他条件。
+<h3>License</h3>
+
+Licensed under [MIT](LICENSE-MIT), [Apache-2.0](LICENSE-APACHE), or [MulanPSL-2.0](LICENSE-MULAN).
