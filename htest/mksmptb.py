@@ -65,7 +65,7 @@ import Apb4::*;
 import Hart::*;
 import Uart::*;
 import Aclint::*;
-import Plic::*;
+import Aplic::*;
 import SocSmpPkg::*;
 import SmpProg::*;
 

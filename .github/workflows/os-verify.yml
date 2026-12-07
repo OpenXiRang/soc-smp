@@ -1,0 +1,29 @@
+name: os-verify
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  os:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install QEMU, U-Boot, OpenSBI and dtc
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-misc u-boot-qemu opensbi device-tree-compiler cpio
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - name: Install xirang and dependencies
+        run: |
+          git clone --depth 1 https://github.com/Tape-Out/xirang /tmp/xirang
+          echo "PYTHONPATH=$(ls -d /tmp/xirang/packages/*/src | tr '\n' ':')" >> "$GITHUB_ENV"
+          pip install pyyaml
+          mkdir -p /tmp/ws
+          ln -s "$PWD" /tmp/ws/soc-smp
+          for repo in hwcore amba cache sram uart aclint aplic rvcore rvfi mbox; do
+            git clone --depth 1 "https://github.com/Tape-Out/$repo" "/tmp/ws/$repo"
+          done
+      - name: Export DTB and run U-Boot + Linux verification
+        run: |
+          cd /tmp/ws
+          python3 -m xirang.cli export soc-smp -f dts -o /tmp/soc.dts
+          python3 "$GITHUB_WORKSPACE/htest/os_verify.py" --dts /tmp/soc.dts --smp 2

@@ -1,6 +1,6 @@
 name: soc-smp
 version: 0.1.0
-spec: '0.1'
+spec: '0.3'
 identity:
   slug: soc-smp-tapeout
   display_name: Dual core SoC

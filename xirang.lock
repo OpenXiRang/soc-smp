@@ -6,58 +6,58 @@ packages:
   kind: ip
   source:
     path: aclint
-  digest: sha256:a590a79da53e8ef9708aeb49e6e14351
+  digest: sha256:1f428776290388a70c52babd7ba1529a
 - name: amba
   version: 0.1.0
   kind: library
   source:
     path: amba
-  digest: sha256:d3705f25fbcad6457cff68399ff5c5aa
+  digest: sha256:459a82addcf8b1b91be0fecf505c4fd4
+- name: aplic
+  version: 0.1.0
+  kind: ip
+  source:
+    path: aplic
+  digest: sha256:b0016dc52dfdfa6c816a581145e1d5a0
 - name: hwcore
   version: 0.1.0
   kind: library
   source:
     path: hwcore
-  digest: sha256:6d458b35d1377f1ebd0f54d9fb8391d0
+  digest: sha256:ccf98a0cce9f2e115b20473d4f4b42e0
 - name: mbox
   version: 0.1.0
   kind: ip
   source:
     path: mbox
-  digest: sha256:3e275a22f724235126fd150015119d99
-- name: plic
-  version: 0.1.0
-  kind: ip
-  source:
-    path: plic
-  digest: sha256:a558303f1f1ea048717e3ff3bde2d15a
+  digest: sha256:00bb247ee28c1a75e9fac8be3194531c
 - name: rvcore
   version: 0.1.0
   kind: ip
   source:
     path: rvcore
-  digest: sha256:71fd8bedfa18dbd03bbaa76d3e5d177f
+  digest: sha256:12d07bf8c7d7206271a354c3d60f70df
 - name: rvfi
   version: 0.1.0
   kind: library
   source:
     path: rvfi
-  digest: sha256:56d115d3c3953add0c38eefde5099015
+  digest: sha256:684cea9ed34530f3defd4cefdf650bb6
 - name: soc-smp
   version: 0.1.0
   kind: ip
   source:
     path: soc-smp
-  digest: sha256:57c77e3db99d50a9bf3340c068e28f67
+  digest: sha256:fdaf31d11ff8bc6c954a2b43b07da843
 - name: sram
   version: 0.1.0
   kind: ip
   source:
     path: sram
-  digest: sha256:8438114cfd67aef4853cd4decb3eed0f
+  digest: sha256:346f15cdc21d2ac4c8cf833e92a4bc20
 - name: uart
   version: 0.1.0
   kind: ip
   source:
     path: uart
-  digest: sha256:ec3dcf8bb3ddb79103d4e63290763603
+  digest: sha256:dcc0b64c1447b1b51b4822445c3c26a8
