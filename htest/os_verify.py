@@ -4,6 +4,7 @@ import argparse
 import os
 import pathlib
 import pty
+import re
 import selectors
 import shutil
 import subprocess
@@ -13,9 +14,18 @@ import time
 import urllib.request
 
 ALPINE_BASE = "https://dl-cdn.alpinelinux.org/alpine/latest-stable/releases/riscv64"
-ALPINE_VER = "3.25.0"
-ROOTFS_TAR = f"alpine-minirootfs-{ALPINE_VER}-riscv64.tar.gz"
-UBOOT_TAR = f"alpine-uboot-{ALPINE_VER}-riscv64.tar.gz"
+
+
+def resolve_alpine_artifacts(cache_dir: pathlib.Path) -> tuple[str, str]:
+    yaml_url = f"{ALPINE_BASE}/latest-releases.yaml"
+    rel_file = cache_dir / "latest-releases.yaml"
+    download(yaml_url, rel_file)
+    txt = rel_file.read_text(encoding="utf-8", errors="ignore")
+    m_root = re.search(r"file:\s*(alpine-minirootfs-[^\s]+-riscv64\.tar\.gz)", txt)
+    m_uboot = re.search(r"file:\s*(alpine-uboot-[^\s]+-riscv64\.tar\.gz)", txt)
+    assert m_root and m_uboot, f"Cannot find riscv64 artifacts in {yaml_url}"
+    return m_root.group(1), m_uboot.group(1)
+
 
 
 def download(url: str, dest: pathlib.Path) -> pathlib.Path:
@@ -107,7 +117,7 @@ def verify_uboot(uboot_path: pathlib.Path) -> None:
         return False
 
     out = run_pty_cmd(
-        ["qemu-system-riscv64", "-M", "virt", "-m", "256M", "-nographic", "-bios", "default", "-kernel", str(uboot_path)],
+        ["qemu-system-riscv64", "-M", "virt", "-cpu", "rva23s64", "-m", "256M", "-nographic", "-bios", "default", "-kernel", str(uboot_path)],
         timeout=60,
         interact=interact,
     )
@@ -117,8 +127,9 @@ def verify_uboot(uboot_path: pathlib.Path) -> None:
 
 
 def build_initramfs(cache_dir: pathlib.Path, work_dir: pathlib.Path, smp: int) -> tuple[pathlib.Path, pathlib.Path]:
-    tar_root = download(f"{ALPINE_BASE}/{ROOTFS_TAR}", cache_dir / ROOTFS_TAR)
-    tar_uboot = download(f"{ALPINE_BASE}/{UBOOT_TAR}", cache_dir / UBOOT_TAR)
+    rootfs_tar, uboot_tar = resolve_alpine_artifacts(cache_dir)
+    tar_root = download(f"{ALPINE_BASE}/{rootfs_tar}", cache_dir / rootfs_tar)
+    tar_uboot = download(f"{ALPINE_BASE}/{uboot_tar}", cache_dir / uboot_tar)
 
     vmlinuz = cache_dir / "vmlinuz-virt"
     if not vmlinuz.exists():
@@ -196,7 +207,7 @@ def verify_linux(cache_dir: pathlib.Path, work_dir: pathlib.Path, smp: int) -> N
     vmlinuz, initrd = build_initramfs(cache_dir, work_dir, smp)
     out = run_pty_cmd(
         [
-            "qemu-system-riscv64", "-M", "virt", "-smp", str(smp), "-m", "256M",
+            "qemu-system-riscv64", "-M", "virt", "-cpu", "rva23s64", "-smp", str(smp), "-m", "256M",
             "-nographic", "-bios", "default",
             "-kernel", str(vmlinuz), "-initrd", str(initrd),
             "-append", "console=ttyS0 earlycon=sbi rdinit=/init panic=-1",

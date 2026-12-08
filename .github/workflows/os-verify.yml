@@ -14,13 +14,13 @@ jobs:
           python-version: '3.14'
       - name: Install xirang and dependencies
         run: |
-          git clone --depth 1 https://github.com/Tape-Out/xirang /tmp/xirang
+          git clone --depth 1 https://github.com/OpenXiRang/xirang /tmp/xirang
           echo "PYTHONPATH=$(ls -d /tmp/xirang/packages/*/src | tr '\n' ':')" >> "$GITHUB_ENV"
           pip install pyyaml
           mkdir -p /tmp/ws
           ln -s "$PWD" /tmp/ws/soc-smp
           for repo in hwcore amba cache sram uart aclint aplic rvcore rvfi mbox; do
-            git clone --depth 1 "https://github.com/Tape-Out/$repo" "/tmp/ws/$repo"
+            git clone --depth 1 "https://github.com/OpenXiRang/$repo" "/tmp/ws/$repo"
           done
       - name: Export DTB and run U-Boot + Linux verification
         run: |
